@@ -198,7 +198,12 @@ export const getEventById = createServerFn({ method: "GET" })
         to_char(end_date, 'YYYY-MM-DD') AS "endDate", end_time, gates_open_time,
         CASE WHEN status = 'published' AND COALESCE(end_date, date) < (NOW() AT TIME ZONE 'Asia/Dubai')::date THEN 'closed' ELSE status END AS status,
         image_key, image_data, image_gallery, video_url, video_gallery, creator_pass_form_url
-      FROM events WHERE id = ${eventId} AND status IN ('published', 'closed') LIMIT 1
+      FROM events WHERE (
+        id = ${eventId}
+        OR lower(trim(both '-' from regexp_replace(title, '[^a-z0-9]+', '-', 'gi'))) = ${eventId}
+      ) AND status IN ('published', 'closed')
+      ORDER BY CASE WHEN id = ${eventId} THEN 0 ELSE 1 END, date DESC NULLS LAST, created_at DESC
+      LIMIT 1
     `) as unknown as EventRow[];
     return rows[0] ? mapEvent(rows[0]) : null;
   });

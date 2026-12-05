@@ -7,7 +7,7 @@ import { ArrowRight, CalendarDays, MapPin, Menu, MessageCircle, Send, Sparkles, 
 import { CursorBlob } from "./GenZFx";
 import clientLogoUrl from "@/assets/rsvp-client-logo.png";
 import { getMemberSession, listPublishedEvents, signOutMember, submitNewsletterSubscription } from "@/lib/database";
-import { formatDate, type EventItem } from "@/lib/data";
+import { eventSlug, formatDate, type EventItem } from "@/lib/data";
 import { EventImage } from "./EventImage";
 const clientLogo = { url: clientLogoUrl };
 const whatsappNumber = String(import.meta.env["VITE_RSVP_WHATSAPP_NUMBER"] || "").replace(/\D/g, "");
@@ -331,7 +331,7 @@ export function SitePage({ children, overlayHeader = false, showWhatsApp = false
     try { sessionStorage.setItem("rsvp-upcoming-event-popup-dismissed", "1"); } catch { /* session storage unavailable */ }
   };
 
-  const eventPath = featuredEvent ? `/events/${encodeURIComponent(featuredEvent.id)}` : "/events";
+  const eventPath = featuredEvent ? `/events/${encodeURIComponent(eventSlug(featuredEvent))}` : "/events";
   return (
     <div className={`customer-scope flex min-h-screen flex-col bg-background text-foreground${overlayHeader ? " customer-banner-page" : ""}`}>
       <a className="customer-skip-link" href="#main-content">Skip to content</a>

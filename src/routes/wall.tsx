@@ -4,7 +4,7 @@ import { PageHero, SitePage } from "@/components/SiteLayout";
 import { Badge, Button, Card } from "@/components/ui-kit";
 import { useStore } from "@/lib/store";
 import { EventImage } from "@/components/EventImage";
-import { formatDate, type EventItem, type WallPost } from "@/lib/data";
+import { eventSlug, formatDate, type EventItem, type WallPost } from "@/lib/data";
 import { listLiveWallPosts, listPublishedEvents } from "@/lib/database";
 import { ArrowUpRight, Bookmark, Share2 } from "lucide-react";
 
@@ -119,7 +119,7 @@ function WallPage() {
                       <strong>{event.venue || event.area || "Event details"}</strong>
                       <span>{[event.area, event.capacity > 0 ? `${Math.max(0, event.capacity - event.confirmed)} ${event.capacity - event.confirmed === 1 ? "place" : "places"} left` : ""].filter(Boolean).join(" | ")}</span>
                     </div>
-                    <Link to="/events/$eventId" params={{ eventId: event.id }} className="wall-event-link">
+                    <Link to="/events/$eventId" params={{ eventId: eventSlug(event) }} className="wall-event-link">
                       View event <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
                   </div>
@@ -134,7 +134,7 @@ function WallPage() {
                     type="button"
                     onClick={async () => {
                       const shareUrl = p.eventId
-                        ? `${window.location.origin}/events/${encodeURIComponent(p.eventId)}`
+                        ? `${window.location.origin}/events/${encodeURIComponent(eventSlug(events.find((event) => event.id === p.eventId) ?? { title: "event" }))}`
                         : `${window.location.origin}/wall#wall-post-${encodeURIComponent(p.id)}`;
                       try {
                         if (navigator.share) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { eventSlug } from "@/lib/data";
 import {
   ArrowUpRight,
   X,
@@ -186,7 +187,7 @@ export function EventRibbon({
             <div key={copy} className="ribbon-set" aria-hidden={copy === 1 ? "true" : undefined}>
               {tiles.map((event, i) => (
                 <article key={`${copy}-${event.id}-${i}`} className="ribbon-tile">
-                  <Link className="ribbon-tile-link" to="/events/$eventId" params={{ eventId: event.id }} aria-label={`View event: ${event.title}`} />
+                  <Link className="ribbon-tile-link" to="/events/$eventId" params={{ eventId: eventSlug(event) }} aria-label={`View event: ${event.title}`} />
                   <div className="ribbon-tile-content">
                     <div className="ribbon-photo">
                       <EventImage event={event} className="h-full w-full" />
@@ -406,7 +407,7 @@ export function EventGallery({ media = [], previewLimit, className = "", showMed
                 <p className="mt-2 text-muted-foreground">{selected.caption}</p>
               ) : null
             ) : (
-              <Link to="/events/$eventId" params={{ eventId: selected.id }}>
+              <Link to="/events/$eventId" params={{ eventId: eventSlug(selected) }}>
                 <Button className="mt-4">
                   View event <ArrowUpRight size={18} />
                 </Button>

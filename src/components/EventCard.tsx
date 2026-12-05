@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, TicketCheck } from "lucide-react";
-import { formatDate, type EventItem } from "@/lib/data";
+import { eventSlug, formatDate, type EventItem } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { Badge, Button } from "./ui-kit";
 import { EventImage } from "./EventImage";
@@ -14,7 +14,7 @@ export function EventCard({ event }: { event: EventItem }) {
 
   return (
     <article className="event-listing-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl">
-      <Link className="event-card-whole-link" to="/events/$eventId" params={{ eventId: event.id }} aria-label={`View ${event.title}`} />
+      <Link className="event-card-whole-link" to="/events/$eventId" params={{ eventId: eventSlug(event) }} aria-label={`View ${event.title}`} />
       <div className="event-card-media relative h-56 overflow-hidden bg-[#211a14] sm:h-64">
         <EventImage event={event} fit="cover" className="event-card-backdrop" />
         <span className="event-card-media-shade" aria-hidden="true" />
@@ -36,10 +36,10 @@ export function EventCard({ event }: { event: EventItem }) {
         </p>
 
         <div className="event-card-actions relative z-[2] mt-auto">
-          {isPast ? <div className="event-card-action-row"><Link to="/events/$eventId" params={{ eventId: event.id }}><Button size="sm" variant="primary">View recap <ArrowUpRight size={14} /></Button></Link></div> : <>
+          {isPast ? <div className="event-card-action-row"><Link to="/events/$eventId" params={{ eventId: eventSlug(event) }}><Button size="sm" variant="primary">View recap <ArrowUpRight size={14} /></Button></Link></div> : <>
             <div className="event-card-action-row">
               <Button size="sm" variant="outline" onClick={() => toggleSave(event.id)}>{saved.includes(event.id) ? "Saved" : "Save event"}</Button>
-              <Link to="/events/$eventId" params={{ eventId: event.id }}>
+              <Link to="/events/$eventId" params={{ eventId: eventSlug(event) }}>
                 <Button size="sm" variant="primary">Request RSVP</Button>
               </Link>
             </div>

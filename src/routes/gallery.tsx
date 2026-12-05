@@ -4,6 +4,7 @@ import { EventGallery } from "@/components/CustomerExperience";
 import { PageHero, SitePage } from "@/components/SiteLayout";
 import { listHomepageMedia, listPublishedEvents, type HomepageMediaItem } from "@/lib/database";
 import type { EventItem } from "@/lib/data";
+import { eventSlug } from "@/lib/data";
 
 export const Route = createFileRoute("/gallery")({
   loader: async () => {
@@ -76,7 +77,7 @@ function eventMedia(event: EventItem): HomepageMediaItem[] {
       caption: `${event.title}${event.venue ? ` · ${event.venue}` : ""}`,
       imageUrl,
       mediaType: "image" as const,
-      linkUrl: `/events/${encodeURIComponent(event.id)}`,
+      linkUrl: `/events/${encodeURIComponent(eventSlug(event))}`,
       displayOrder: index,
     })),
     ...videos.map((videoUrl, index) => ({
@@ -86,7 +87,7 @@ function eventMedia(event: EventItem): HomepageMediaItem[] {
       caption: `${event.title} video${event.venue ? ` · ${event.venue}` : ""}`,
       imageUrl: videoUrl,
       mediaType: "video" as const,
-      linkUrl: `/events/${encodeURIComponent(event.id)}`,
+      linkUrl: `/events/${encodeURIComponent(eventSlug(event))}`,
       displayOrder: images.length + index,
     })),
   ];

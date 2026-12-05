@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { SitePage } from "@/components/SiteLayout";
 import { EventImage } from "@/components/EventImage";
 import { Badge, Button, Card } from "@/components/ui-kit";
-import { formatDate, internationalPhoneHref } from "@/lib/data";
+import { eventSlug, formatDate, internationalPhoneHref } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { WhatsAppAction } from "@/components/WhatsAppAction";
 import { getEventById, getMemberRsvps, submitEventRsvpRequest } from "@/lib/database";
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/events/$eventId")({
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:image', content: image },
       ],
-      links: event ? [{ rel: 'canonical', href: `https://www.rsvpdxb.com/events/${encodeURIComponent(event.id)}` }] : [],
+      links: event ? [{ rel: 'canonical', href: `https://www.rsvpdxb.com/events/${encodeURIComponent(eventSlug(event))}` }] : [],
     };
   },
   component: EventDetail,

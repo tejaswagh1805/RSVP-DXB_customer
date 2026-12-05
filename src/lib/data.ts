@@ -49,6 +49,8 @@ export interface EventItem {
 
 export const profileSlug = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "talent";
 
+export const eventSlug = (event: Pick<EventItem, "title">) => profileSlug(event.title);
+
 export function internationalPhoneHref(phone: string, countryCode = "+971") {
   let digits = phone.replace(/\D/g, "");
   if (digits.startsWith("00")) return `+${digits.slice(2)}`;

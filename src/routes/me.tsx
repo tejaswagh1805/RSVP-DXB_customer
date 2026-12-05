@@ -5,7 +5,7 @@ import { LayoutDashboard, CalendarDays, Video, Award, UserRound, ArrowUpRight, C
 import { SitePage, memberWhatsappChatUrl } from "@/components/SiteLayout";
 import { EventImage } from "@/components/EventImage";
 import { Badge, Button, Card, Field, inputClass } from "@/components/ui-kit";
-import { POINT_RULES, RANKS, formatDate, rankFor } from "@/lib/data";
+import { POINT_RULES, RANKS, eventSlug, formatDate, rankFor } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { getMemberContentSubmissions, getMemberRsvps, getMemberSession, listPublishedEvents, submitMemberContent, updateMemberProfile } from "@/lib/database";
 import { useServerFn } from "@tanstack/react-start";
@@ -181,12 +181,12 @@ function MemberArea() {
                 </div>
                 <div className="member-feature-grid">
                   <Card className="member-black-card"><h3>MEMBERSHIP</h3><div className="member-card-art"><span>RSVP DXB</span><strong>{profile.name.toUpperCase()} · {rank.toUpperCase()}</strong><small>MEMBER NUMBER {memberNumber}</small><i>Manual member reference · No scan required</i></div><Button className="mt-4 w-full" variant="outline" onClick={() => setTab("My Pass")}>View member details <ArrowUpRight size={16} /></Button></Card>
-                  <Card className="member-locked-card"><h3><CalendarDays size={17} /> UPCOMING EVENT</h3>{upcomingEvent ? <><Link to="/events/$eventId" params={{ eventId: upcomingEvent.id }} className="member-event-art" style={{ backgroundImage: `linear-gradient(90deg, rgba(30,20,12,.78), rgba(30,20,12,.08)), url(${upcomingEvent.image})` }}><b>{upcomingEvent.title}</b><span>{upcomingEvent.venue}</span><em>{wishlistEvents.some((event) => event.id === upcomingEvent.id) ? "SAVED EVENT" : `MATCHED FOR ${profile.track.toUpperCase()}`}</em><small>Date: {formatDate(upcomingEvent.date)} · {upcomingEvent.time} · {Math.max(0, upcomingEvent.capacity - upcomingEvent.confirmed)} places remaining</small></Link><div className="member-request-footer"><Link to="/events/$eventId" params={{ eventId: upcomingEvent.id }}><Button>{rsvps[upcomingEvent.id] && rsvps[upcomingEvent.id] !== "declined" ? "View request" : "Request RSVP"}<ArrowUpRight size={16} /></Button></Link></div></> : <div className="member-empty-event"><p>No upcoming events are matched to your profile yet.</p><Link to="/events"><Button variant="outline">Browse events <ArrowUpRight size={15} /></Button></Link></div>}</Card>
+                  <Card className="member-locked-card"><h3><CalendarDays size={17} /> UPCOMING EVENT</h3>{upcomingEvent ? <><Link to="/events/$eventId" params={{ eventId: eventSlug(upcomingEvent) }} className="member-event-art" style={{ backgroundImage: `linear-gradient(90deg, rgba(30,20,12,.78), rgba(30,20,12,.08)), url(${upcomingEvent.image})` }}><b>{upcomingEvent.title}</b><span>{upcomingEvent.venue}</span><em>{wishlistEvents.some((event) => event.id === upcomingEvent.id) ? "SAVED EVENT" : `MATCHED FOR ${profile.track.toUpperCase()}`}</em><small>Date: {formatDate(upcomingEvent.date)} · {upcomingEvent.time} · {Math.max(0, upcomingEvent.capacity - upcomingEvent.confirmed)} places remaining</small></Link><div className="member-request-footer"><Link to="/events/$eventId" params={{ eventId: eventSlug(upcomingEvent) }}><Button>{rsvps[upcomingEvent.id] && rsvps[upcomingEvent.id] !== "declined" ? "View request" : "Request RSVP"}<ArrowUpRight size={16} /></Button></Link></div></> : <div className="member-empty-event"><p>No upcoming events are matched to your profile yet.</p><Link to="/events"><Button variant="outline">Browse events <ArrowUpRight size={15} /></Button></Link></div>}</Card>
                 </div>
                 {upcomingEvent ? <p className="member-skyline-caption">UPCOMING · {formatDate(upcomingEvent.date)} · {upcomingEvent.title}</p> : null}
               </div>
               <div className="member-dashboard-rail">
-                <Card className="member-guest-list"><h3><CalendarDays size={20} /> YOUR EVENT REQUESTS</h3>{myEvents.length ? myEvents.slice(0, 5).map((event) => <Link className="member-guest member-event-request" key={event.id} to="/events/$eventId" params={{ eventId: event.id }}><span><CalendarDays size={17} /></span><p><b>{event.title}</b><small>{formatDate(event.date)} · {{ pending: "Pending", accepted: "Accepted", going: "Accepted", waitlisted: "Waitlisted", waitlist: "Waitlisted", declined: "Declined" }[rsvps[event.id] ?? "pending"] ?? "Pending"}</small></p><ArrowUpRight size={16} /></Link>) : <div className="member-request-empty"><p>No event requests yet.</p><Link to="/events"><Button size="sm" variant="outline">Browse events <ArrowUpRight size={14} /></Button></Link></div>}<Link className="member-view-guests" to="/events">Browse events →</Link></Card>
+                <Card className="member-guest-list"><h3><CalendarDays size={20} /> YOUR EVENT REQUESTS</h3>{myEvents.length ? myEvents.slice(0, 5).map((event) => <Link className="member-guest member-event-request" key={event.id} to="/events/$eventId" params={{ eventId: eventSlug(event) }}><span><CalendarDays size={17} /></span><p><b>{event.title}</b><small>{formatDate(event.date)} · {{ pending: "Pending", accepted: "Accepted", going: "Accepted", waitlisted: "Waitlisted", waitlist: "Waitlisted", declined: "Declined" }[rsvps[event.id] ?? "pending"] ?? "Pending"}</small></p><ArrowUpRight size={16} /></Link>) : <div className="member-request-empty"><p>No event requests yet.</p><Link to="/events"><Button size="sm" variant="outline">Browse events <ArrowUpRight size={14} /></Button></Link></div>}<Link className="member-view-guests" to="/events">Browse events →</Link></Card>
               </div>
             </div>
 
@@ -205,7 +205,7 @@ function MemberArea() {
                         {formatDate(e.date)} · {e.time} · {e.area}
                       </p>
                     </div>
-                    <Link to="/events/$eventId" params={{ eventId: e.id }}>
+                    <Link to="/events/$eventId" params={{ eventId: eventSlug(e) }}>
                       <Button size="sm">
                         Request RSVP
                       </Button>
@@ -249,7 +249,7 @@ function MemberArea() {
                 <Badge tone={rsvps[e.id] === "accepted" ? "green" : rsvps[e.id] === "declined" ? "red" : "amber"}>
                   {{ pending: "Pending review", accepted: "Accepted", waitlisted: "Waitlisted", declined: "Declined", going: "Accepted", waitlist: "Waitlisted" }[rsvps[e.id] ?? "pending"] ?? "Pending review"}
                 </Badge>
-                <Link to="/events/$eventId" params={{ eventId: e.id }}><Button size="sm" variant="outline">Event details</Button></Link>
+                <Link to="/events/$eventId" params={{ eventId: eventSlug(e) }}><Button size="sm" variant="outline">Event details</Button></Link>
               </Card>
             ))}
             {myEvents.length === 0 ? (
